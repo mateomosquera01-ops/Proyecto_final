@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
-import { env } from '../config/environment';
-import { ApiError } from '../shared/exceptions/ApiError';
+import { env } from '../config/environment.js';
+import { ApiError } from '../shared/exceptions/ApiError.js';
 
 export interface AuthUserPayload {
   sub: string;

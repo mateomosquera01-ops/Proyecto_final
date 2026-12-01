@@ -1,11 +1,11 @@
 import cors from 'cors';
 import express, { Request, Response } from 'express';
 import helmet from 'helmet';
-import { corsOptions } from './config/cors';
-import { errorMiddleware } from './middlewares/error.middleware';
-import { apiRateLimiter } from './middlewares/rateLimit.middleware';
-import { sanitizeBodyMiddleware } from './middlewares/validation.middleware';
-import apiV1Routes from './routes';
+import { corsOptions } from './config/cors.js';
+import { errorMiddleware } from './middlewares/error.middleware.js';
+import { apiRateLimiter } from './middlewares/rateLimit.middleware.js';
+import { sanitizeBodyMiddleware } from './middlewares/validation.middleware.js';
+import apiV1Routes from './routes/index.js';
 
 const app = express();
 

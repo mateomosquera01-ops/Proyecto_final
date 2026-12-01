@@ -1,31 +1,18 @@
-import app from './app';
-import { prisma } from './config/database';
-import { env } from './config/environment';
+import app from './app.js';
+import service from './service.js';
 
-async function bootstrap() {
-  try {
-    await prisma.$connect();
-    console.log('[Textech] Conexión a base de datos establecida.');
+const port = service.port();
 
-    const server = app.listen(env.port, () => {
-      console.log(`[Textech] Servidor API escuchando en http://localhost:${env.port}/api/v1`);
-    });
+const server = app.listen(port, '0.0.0.0', () => {
+  console.log(`[Textech] Servidor API escuchando en el puerto ${port} (/api/v1)`);
+});
 
-    const shutdown = async () => {
-      console.log('[Textech] Cerrando servidor...');
-      server.close(async () => {
-        await prisma.$disconnect();
-        process.exit(0);
-      });
-    };
+const shutdown = () => {
+  console.log('[Textech] Cerrando servidor...');
+  server.close(() => {
+    process.exit(0);
+  });
+};
 
-    process.on('SIGINT', shutdown);
-    process.on('SIGTERM', shutdown);
-  } catch (error) {
-    console.error('[Textech] Error crítico al iniciar el servidor:', error);
-    await prisma.$disconnect();
-    process.exit(1);
-  }
-}
-
-bootstrap();
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

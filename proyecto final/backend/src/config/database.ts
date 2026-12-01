@@ -1,14 +1,11 @@
-import { PrismaClient } from '@prisma/client';
-import { env } from './environment';
+import service from '../service.js';
 
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+/**
+ * Cliente Prisma 8 del servicio: llega de la base de datos declarada como
+ * dependencia (deps.db en service.ts) y la hidrata service.load(). Se obtiene
+ * una sola vez, a nivel de módulo; las consultas van por
+ * prisma.orm.public.<Modelo>.
+ */
+const { db } = service.load();
 
-export const prisma =
-  globalForPrisma.prisma ||
-  new PrismaClient({
-    log: env.nodeEnv === 'development' ? ['warn', 'error'] : ['error'],
-  });
-
-if (env.nodeEnv !== 'production') {
-  globalForPrisma.prisma = prisma;
-}
+export const prisma = db.client;
