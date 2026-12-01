@@ -61,7 +61,7 @@ n8n (Automatización de correos con catálogo digital)
 
 | Capa | Tecnología |
 |------|-----------|
-| **Frontend** | React 18, TypeScript, Vite 5, Bootstrap 5.3, React Router v6 |
+| **Frontend** | React 18, TypeScript, Vite 5, Bootstrap 5.3, javscript, HTML |
 | **Backend** | Node.js 20, Express 4, TypeScript, Zod, JWT (jsonwebtoken), bcryptjs |
 | **ORM / BD** | Prisma 5, Supabase (PostgreSQL 15) con RLS |
 | **Automatización** | n8n (Webhook + Email) |
