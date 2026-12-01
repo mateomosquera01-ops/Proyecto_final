@@ -1,5 +1,6 @@
 const API_BASE_URL =
-  import.meta.env.VITE_API_URL || 'http://localhost:4000/api/v1';
+  (import.meta as { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL ||
+  'http://localhost:4000/api/v1';
 
 export class ApiClientError extends Error {
   public readonly status: number;
