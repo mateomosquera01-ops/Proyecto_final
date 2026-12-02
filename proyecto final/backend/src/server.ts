@@ -1,21 +1,31 @@
 import app from './app';
 import { prisma } from './config/database';
 import { env } from './config/environment';
+import { supabaseSyncService } from './integrations/supabase/supabaseSync.service';
 
 async function bootstrap() {
   try {
-    try {
-      await prisma.$connect();
-      if (env.databaseUrl) {
-        console.log('[Textech] Conexión a base de datos establecida.');
-      }
-    } catch {
-      console.warn('[Textech] Base de datos no disponible — ejecutando con almacén en memoria.');
+    const syncResult = await supabaseSyncService.ensureInitialAdminAndRoles();
+    if (syncResult.seeded) {
+      console.log('[Textech] Roles y usuario administrador sincronizados en Supabase.');
     }
 
     const server = app.listen(env.port, '0.0.0.0', () => {
       console.log(`[Textech] Servidor escuchando en http://0.0.0.0:${env.port}`);
     });
+
+    if (env.databaseUrl && !(env.supabaseUrl && env.supabaseServiceRoleKey)) {
+      Promise.race([
+        prisma.$connect(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('DB connect timeout')), 2500)),
+      ])
+        .then(() => {
+          console.log('[Textech] Conexión a base de datos establecida.');
+        })
+        .catch(() => {
+          console.warn('[Textech] Base de datos TCP no disponible — usando almacén en memoria.');
+        });
+    }
 
     const shutdown = async () => {
       console.log('[Textech] Cerrando servidor...');

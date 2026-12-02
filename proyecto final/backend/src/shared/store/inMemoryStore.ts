@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
-import { randomUUID } from 'crypto';
+import { randomBytes, randomUUID } from 'crypto';
+import { env } from '../../config/environment';
 
 export interface StoredUser {
   id: string;
@@ -183,17 +184,19 @@ const products: StoredProduct[] = [
   },
 ];
 
-const users: StoredUser[] = [
-  {
+const users: StoredUser[] = [];
+
+if (env.adminPassword) {
+  users.push({
     id: randomUUID(),
-    email: 'admin@textech.com',
+    email: env.adminEmail || 'admin@textech.com',
     fullName: 'Administrador Textech',
-    passwordHash: bcrypt.hashSync('TextechAdmin2026!', 10),
+    passwordHash: bcrypt.hashSync(env.adminPassword, 10),
     roles: ['ADMIN'],
     isActive: true,
     createdAt: now,
-  },
-];
+  });
+}
 
 const leads: StoredLead[] = [
   {
@@ -238,6 +241,35 @@ const catalogs: StoredCatalog[] = [
 ];
 
 const inquiries: StoredInquiry[] = [];
+
+export async function upsertCatalogUserInMemory(input: {
+  email: string;
+  fullName: string;
+  roleName: string;
+}): Promise<StoredUser> {
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const existing = users.find((u) => u.email.toLowerCase() === normalizedEmail);
+  if (existing) {
+    existing.fullName = input.fullName;
+    if (!existing.roles.includes(input.roleName)) {
+      existing.roles.push(input.roleName);
+    }
+    return existing;
+  }
+
+  const placeholderHash = await bcrypt.hash(randomBytes(32).toString('hex'), 10);
+  const created: StoredUser = {
+    id: randomUUID(),
+    email: normalizedEmail,
+    fullName: input.fullName,
+    passwordHash: placeholderHash,
+    roles: [input.roleName],
+    isActive: true,
+    createdAt: new Date().toISOString(),
+  };
+  users.unshift(created);
+  return created;
+}
 
 export const inMemoryStore = {
   users,

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { AdminLayout } from '../../components/layout/AdminLayout';
 
@@ -19,7 +20,7 @@ export const Dashboard: React.FC = () => {
 
       <div className="row g-4">
         <div className="col-12 col-sm-6 col-lg-3">
-          <a href="/admin/products" className="text-decoration-none">
+          <Link to="/admin/products" className="text-decoration-none">
             <div className="card border-0 shadow-sm p-4 h-100 benefit-card">
               <div className="benefit-icon-badge mb-3" aria-hidden="true">📦</div>
               <h2 className="fs-5 fw-bold mb-1">Inventario de Productos</h2>
@@ -27,21 +28,21 @@ export const Dashboard: React.FC = () => {
                 CRUD completo: crear, editar, eliminar y filtrar el catálogo textil.
               </p>
             </div>
-          </a>
+          </Link>
         </div>
         <div className="col-12 col-sm-6 col-lg-3">
-          <a href="/admin/leads" className="text-decoration-none">
+          <Link to="/admin/leads" className="text-decoration-none">
             <div className="card border-0 shadow-sm p-4 h-100 benefit-card">
               <div className="benefit-icon-badge mb-3" aria-hidden="true">📋</div>
-              <h2 className="fs-5 fw-bold mb-1">Gestión de Leads</h2>
+              <h2 className="fs-5 fw-bold mb-1">Gestión de Leads y Usuarios</h2>
               <p className="text-muted small mb-0">
-                Visualiza y gestiona todos los prospectos captados desde el formulario público.
+                Visualiza los prospectos captados y los usuarios registrados desde el formulario público.
               </p>
             </div>
-          </a>
+          </Link>
         </div>
         <div className="col-12 col-sm-6 col-lg-3">
-          <a href="/catalog" className="text-decoration-none">
+          <Link to="/catalog" className="text-decoration-none">
             <div className="card border-0 shadow-sm p-4 h-100 benefit-card">
               <div className="benefit-icon-badge mb-3" aria-hidden="true">🧵</div>
               <h2 className="fs-5 fw-bold mb-1">Catálogo Público</h2>
@@ -49,10 +50,10 @@ export const Dashboard: React.FC = () => {
                 Visualiza la landing page y el catálogo tal como lo ve el cliente.
               </p>
             </div>
-          </a>
+          </Link>
         </div>
         <div className="col-12 col-sm-6 col-lg-3">
-          <a href="/" className="text-decoration-none">
+          <Link to="/" className="text-decoration-none">
             <div className="card border-0 shadow-sm p-4 h-100 benefit-card">
               <div className="benefit-icon-badge mb-3" aria-hidden="true">🌐</div>
               <h2 className="fs-5 fw-bold mb-1">Landing Page</h2>
@@ -60,7 +61,7 @@ export const Dashboard: React.FC = () => {
                 Vuelve a la página principal pública de Textech.
               </p>
             </div>
-          </a>
+          </Link>
         </div>
       </div>
     </AdminLayout>

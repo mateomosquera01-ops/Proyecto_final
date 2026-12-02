@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { ProductGallery } from '../../components/catalog/ProductGallery';
 import { MainLayout } from '../../components/layout/MainLayout';
 
@@ -24,9 +25,9 @@ export const Catalog: React.FC = () => {
           <p className="text-muted mb-3">
             Solicita información de precios y disponibilidad para pedidos mayoristas.
           </p>
-          <a href="/#lead-form-section" className="btn btn-textech btn-lg px-5">
+          <Link to="/#lead-form-section" className="btn btn-textech btn-lg px-5">
             Solicitar Catálogo Gratuito
-          </a>
+          </Link>
         </div>
       </div>
     </MainLayout>

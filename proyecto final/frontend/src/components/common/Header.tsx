@@ -55,13 +55,13 @@ export const Header: React.FC = () => {
               </NavLink>
             </li>
             <li className="nav-item">
-              <a
+              <Link
                 className="nav-link"
-                href="/#lead-form-section"
+                to="/#lead-form-section"
                 onClick={() => setMenuOpen(false)}
               >
                 Solicitar Catálogo
-              </a>
+              </Link>
             </li>
           </ul>
 

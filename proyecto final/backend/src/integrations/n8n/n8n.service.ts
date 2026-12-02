@@ -11,6 +11,23 @@ export class N8nService {
       };
     }
 
+    try {
+      const parsedWebhook = new URL(env.n8nWebhookUrl);
+      if (parsedWebhook.hostname === 'example.com' || parsedWebhook.hostname.endsWith('.example.com')) {
+        return {
+          dispatched: false,
+          status: 'SKIPPED',
+          errorMessage: 'N8N_WEBHOOK_URL apunta a un dominio de ejemplo',
+        };
+      }
+    } catch {
+      return {
+        dispatched: false,
+        status: 'SKIPPED',
+        errorMessage: 'N8N_WEBHOOK_URL inválido',
+      };
+    }
+
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 8000);
 

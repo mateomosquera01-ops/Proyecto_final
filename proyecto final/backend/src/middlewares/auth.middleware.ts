@@ -13,6 +13,23 @@ export interface AuthenticatedRequest extends Request {
   user?: AuthUserPayload;
 }
 
+function readCookie(req: Request, name: string): string | null {
+  const cookieHeader = req.headers.cookie;
+  if (!cookieHeader) return null;
+  const parts = cookieHeader.split(';');
+  for (const part of parts) {
+    const [rawKey, ...rest] = part.trim().split('=');
+    if (rawKey === name) {
+      return decodeURIComponent(rest.join('='));
+    }
+  }
+  return null;
+}
+
+function isMutatingMethod(method: string): boolean {
+  return ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method.toUpperCase());
+}
+
 export function authMiddleware(
   req: AuthenticatedRequest,
   _res: Response,
@@ -20,13 +37,40 @@ export function authMiddleware(
 ) {
   try {
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    let token: string | null = null;
+    let usedCookie = false;
+
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      token = authHeader.slice(7).trim();
+    } else {
+      token = readCookie(req, 'textech_session');
+      usedCookie = Boolean(token);
+    }
+
+    if (!token) {
       throw ApiError.unauthorized('Token de autenticación requerido');
     }
 
-    const token = authHeader.slice(7).trim();
-    if (!token) {
-      throw ApiError.unauthorized('Token inválido');
+    if (usedCookie && isMutatingMethod(req.method)) {
+      const requestedWith = req.headers['x-requested-with'];
+      const origin = req.headers.origin;
+      const forwardedHost = (req.headers['x-forwarded-host'] || '')
+        .toString()
+        .split(',')[0]
+        .trim();
+
+      let originMatchesHost = true;
+      if (origin && forwardedHost) {
+        try {
+          originMatchesHost = new URL(origin).host === forwardedHost;
+        } catch {
+          originMatchesHost = false;
+        }
+      }
+
+      if (requestedWith !== 'XMLHttpRequest' || !originMatchesHost) {
+        throw ApiError.forbidden('Solicitud rechazada por verificación de origen');
+      }
     }
 
     const decoded = jwt.verify(token, env.jwtSecret) as AuthUserPayload;

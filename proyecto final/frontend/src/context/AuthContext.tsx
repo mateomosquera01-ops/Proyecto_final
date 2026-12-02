@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { setAuthToken } from '../services/api';
 import { authService } from '../services/authService';
 import { AuthUserDTO } from '../types/user';
 
@@ -7,6 +8,7 @@ interface AuthContextValue {
   isLoading: boolean;
   isAdmin: boolean;
   login: (email: string, password: string) => Promise<void>;
+  setupAdmin: (payload: { email: string; fullName: string; password: string }) => Promise<void>;
   logout: () => void;
 }
 
@@ -17,17 +19,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('textech_token');
-    if (!token) {
-      setIsLoading(false);
-      return;
-    }
-
     authService
       .getProfile()
       .then((profile) => setUser(profile))
       .catch(() => {
-        localStorage.removeItem('textech_token');
+        setAuthToken(null);
         setUser(null);
       })
       .finally(() => setIsLoading(false));
@@ -35,19 +31,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = async (email: string, password: string) => {
     const response = await authService.login(email, password);
-    localStorage.setItem('textech_token', response.token);
+    setAuthToken(response.token);
+    setUser(response.user);
+  };
+
+  const setupAdmin = async (payload: { email: string; fullName: string; password: string }) => {
+    const response = await authService.setupAdmin(payload);
+    setAuthToken(response.token);
     setUser(response.user);
   };
 
   const logout = () => {
-    localStorage.removeItem('textech_token');
+    setAuthToken(null);
     setUser(null);
+    authService.logout().catch(() => {});
   };
 
   const isAdmin = Boolean(user?.roles.includes('ADMIN'));
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, isAdmin, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, isAdmin, login, setupAdmin, logout }}>
       {children}
     </AuthContext.Provider>
   );

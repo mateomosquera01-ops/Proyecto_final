@@ -9,3 +9,8 @@ export interface AuthResponseDTO {
   token: string;
   user: AuthUserDTO;
 }
+
+export interface RegisteredUserDTO extends AuthUserDTO {
+  isActive: boolean;
+  createdAt: string;
+}

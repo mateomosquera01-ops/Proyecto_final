@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { LeadForm } from '../../components/forms/LeadForm';
 import { MainLayout } from '../../components/layout/MainLayout';
 
@@ -24,6 +25,17 @@ const BENEFITS = [
 ];
 
 export const Home: React.FC = () => {
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  }, [hash]);
+
   return (
     <MainLayout>
       {/* ── HERO SECTION ── */}
@@ -58,12 +70,12 @@ export const Home: React.FC = () => {
                 >
                   Solicitar Catálogo Gratis
                 </a>
-                <a
-                  href="/catalog"
+                <Link
+                  to="/catalog"
                   className="btn btn-outline-textech btn-lg px-4 py-2"
                 >
                   Ver Catálogo Digital
-                </a>
+                </Link>
               </div>
             </div>
             <div className="col-12 col-lg-6 text-center" aria-hidden="true">
@@ -131,9 +143,9 @@ export const Home: React.FC = () => {
           <p className="text-muted mb-4">
             Prendas seleccionadas para distribuidores y compradores corporativos.
           </p>
-          <a href="/catalog" className="btn btn-textech btn-lg px-5">
+          <Link to="/catalog" className="btn btn-textech btn-lg px-5">
             Explorar Catálogo Completo
-          </a>
+          </Link>
         </div>
       </section>
 
