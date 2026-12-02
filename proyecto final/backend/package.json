@@ -4,7 +4,7 @@
   "private": true,
   "description": "Backend modular Node.js + Express + TypeScript + Prisma para Textech",
   "scripts": {
-    "dev": "nodemon",
+    "dev": "tsx src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate",

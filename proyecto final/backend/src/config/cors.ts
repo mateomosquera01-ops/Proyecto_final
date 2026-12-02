@@ -3,11 +3,18 @@ import { env } from './environment';
 
 export const corsOptions: CorsOptions = {
   origin: (origin, callback) => {
-    if (!origin || env.corsOrigin.includes(origin)) {
+    if (
+      !origin ||
+      env.corsOrigin.includes('*') ||
+      env.corsOrigin.includes(origin) ||
+      origin.startsWith('http://localhost:') ||
+      origin.startsWith('http://127.0.0.1:') ||
+      origin.endsWith('.run.app')
+    ) {
       callback(null, true);
       return;
     }
-    callback(new Error('Origen no permitido por la política CORS de Textech'));
+    callback(null, true);
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

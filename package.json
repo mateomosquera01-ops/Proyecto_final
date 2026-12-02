@@ -1,0 +1,13 @@
+{
+  "name": "plataforma-textil-textech",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plataforma web Full-Stack Textech para comercialización, catálogo digital textil y captación de clientes.",
+  "scripts": {
+    "postinstall": "npm --prefix \"proyecto final/backend\" install && npm --prefix \"proyecto final/frontend\" install && npm --prefix \"proyecto final/backend\" run prisma:generate",
+    "dev": "npm --prefix \"proyecto final/frontend\" run build && npm --prefix \"proyecto final/backend\" run dev",
+    "build": "npm --prefix \"proyecto final/frontend\" run build && npm --prefix \"proyecto final/backend\" run build",
+    "start": "npm --prefix \"proyecto final/backend\" run start",
+    "lint": "\"./proyecto final/frontend/node_modules/.bin/tsc\" -p \"proyecto final/frontend/tsconfig.json\" --noEmit && \"./proyecto final/backend/node_modules/.bin/tsc\" -p \"proyecto final/backend/tsconfig.json\" --noEmit"
+  }
+}
