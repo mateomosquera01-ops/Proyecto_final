@@ -1,7 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
-import { ApiError } from '../shared/exceptions/ApiError';
-import { env } from '../config/environment';
+import { ApiError } from '../shared/exceptions/ApiError.js';
 
 export function errorMiddleware(
   err: unknown,
@@ -28,17 +27,10 @@ export function errorMiddleware(
     });
   }
 
-  const message =
-    env.nodeEnv === 'production'
-      ? 'Error interno del servidor'
-      : err instanceof Error
-        ? err.message
-        : 'Error interno inesperado';
-
   console.error('[ErrorMiddleware]', err);
 
   return res.status(500).json({
     success: false,
-    message,
+    message: 'Error interno del servidor',
   });
 }

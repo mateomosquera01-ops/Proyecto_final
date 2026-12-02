@@ -1,5 +1,5 @@
-import { env } from '../../config/environment';
-import { N8nDispatchResult, N8nLeadPayload } from './n8n.types';
+import { env } from '../../config/environment.js';
+import { N8nDispatchResult, N8nLeadPayload } from './n8n.types.js';
 
 export class N8nService {
   async sendLeadCatalogWebhook(payload: N8nLeadPayload): Promise<N8nDispatchResult> {

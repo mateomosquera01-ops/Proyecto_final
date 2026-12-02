@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import authRoutes from '../modules/auth/auth.routes';
-import catalogsRoutes from '../modules/catalogs/catalogs.routes';
-import categoriesRoutes from '../modules/categories/categories.routes';
-import inquiriesRoutes from '../modules/inquiries/inquiries.routes';
-import leadsRoutes from '../modules/leads/leads.routes';
-import productsRoutes from '../modules/products/products.routes';
+import authRoutes from '../modules/auth/auth.routes.js';
+import catalogsRoutes from '../modules/catalogs/catalogs.routes.js';
+import categoriesRoutes from '../modules/categories/categories.routes.js';
+import inquiriesRoutes from '../modules/inquiries/inquiries.routes.js';
+import leadsRoutes from '../modules/leads/leads.routes.js';
+import productsRoutes from '../modules/products/products.routes.js';
 
 const router = Router();
 
