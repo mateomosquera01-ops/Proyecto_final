@@ -19,8 +19,6 @@ la págia web tiene el objetivo de brindar información de productos y consultor
 
 - HTML5
 - CSS3
-- JavaScript ES6+
-- React
 - Typescript
 - Google AI Studio / Gemini
 - Git y GitHub
