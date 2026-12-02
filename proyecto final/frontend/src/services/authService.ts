@@ -17,6 +17,23 @@ export const authService = {
       body: JSON.stringify({ email, password }),
     });
   },
+  register(payload: {
+    fullName: string;
+    email: string;
+    phone?: string;
+    password: string;
+  }) {
+    return apiRequest<AuthResponseDTO>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+  changePassword(payload: { currentPassword: string; newPassword: string }) {
+    return apiRequest<{ updated: boolean }>('/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
   logout() {
     return apiRequest<void>('/auth/logout', {
       method: 'POST',

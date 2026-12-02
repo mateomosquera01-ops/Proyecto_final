@@ -15,9 +15,17 @@ const productSchema = z.object({
   description: z.string().min(1, 'La descripción es obligatoria').max(2000),
   price: z.coerce.number().positive('El precio debe ser mayor a 0'),
   stock: z.coerce.number().int().min(0).default(0),
+  shippingDays: z.coerce.number().int().min(1).max(60).default(3),
   status: z.enum(['ACTIVE', 'INACTIVE', 'OUT_OF_STOCK']).default('ACTIVE'),
   categoryId: z.string().min(1, 'La categoría es obligatoria'),
-  imageUrl: z.string().url('URL de imagen inválida').optional().or(z.literal('')),
+  imageUrl: z
+    .string()
+    .refine(
+      (val) => !val || val.startsWith('https://') || val.startsWith('/images/'),
+      'La imagen debe ser una URL HTTPS válida o ruta /images/...',
+    )
+    .optional()
+    .or(z.literal('')),
 });
 
 const updateProductSchema = productSchema.partial();
@@ -83,6 +91,7 @@ router.post(
       description: req.body.description,
       price: Number(req.body.price),
       stock: Number(req.body.stock ?? 0),
+      shippingDays: Number(req.body.shippingDays ?? 3),
       status: req.body.status ?? 'ACTIVE',
       categoryId: category.id,
       categoryName: category.name,
@@ -141,6 +150,7 @@ router.put(
       ...(req.body.description !== undefined ? { description: req.body.description } : {}),
       ...(req.body.price !== undefined ? { price: Number(req.body.price) } : {}),
       ...(req.body.stock !== undefined ? { stock: Number(req.body.stock) } : {}),
+      ...(req.body.shippingDays !== undefined ? { shippingDays: Number(req.body.shippingDays) } : {}),
       ...(req.body.status !== undefined ? { status: req.body.status } : {}),
       ...(req.body.categoryId !== undefined ? { categoryId: req.body.categoryId, categoryName } : {}),
       ...(req.body.imageUrl !== undefined ? { primaryImageUrl: req.body.imageUrl || null } : {}),

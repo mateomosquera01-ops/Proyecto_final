@@ -11,6 +11,7 @@ export interface ProductDTO {
   description: string;
   price: number;
   stock: number;
+  shippingDays: number;
   status: string;
   categoryId: string;
   categoryName: string;
@@ -26,6 +27,7 @@ export interface ProductPayload {
   description: string;
   price: number;
   stock: number;
+  shippingDays?: number;
   status?: 'ACTIVE' | 'INACTIVE' | 'OUT_OF_STOCK';
   categoryId: string;
   imageUrl?: string;

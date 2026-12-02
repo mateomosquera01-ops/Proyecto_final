@@ -12,6 +12,7 @@ const EMPTY_FORM: ProductPayload = {
   description: '',
   price: 0,
   stock: 0,
+  shippingDays: 3,
   status: 'ACTIVE',
   categoryId: '',
   imageUrl: '',
@@ -74,6 +75,7 @@ export const Products: React.FC = () => {
       description: product.description,
       price: product.price,
       stock: product.stock,
+      shippingDays: product.shippingDays,
       status: product.status as ProductPayload['status'],
       categoryId: product.categoryId,
       imageUrl: product.primaryImageUrl || '',
@@ -107,6 +109,7 @@ export const Products: React.FC = () => {
         ...form,
         price: Number(form.price),
         stock: Number(form.stock),
+        shippingDays: Number(form.shippingDays || 3),
         imageUrl: form.imageUrl?.trim() || undefined,
       };
       if (editingId) {
@@ -193,19 +196,25 @@ export const Products: React.FC = () => {
                 className="form-control textech-input"
                 value={form.description} onChange={handleFormChange} maxLength={2000} required />
             </div>
-            <div className="col-6 col-sm-3">
+            <div className="col-6 col-sm-2">
               <label htmlFor="p-price" className="form-label fw-semibold">Precio (USD) *</label>
               <input id="p-price" name="price" type="number" step="0.01" min="0"
                 className="form-control textech-input"
                 value={form.price} onChange={handleFormChange} required />
             </div>
-            <div className="col-6 col-sm-3">
+            <div className="col-6 col-sm-2">
               <label htmlFor="p-stock" className="form-label fw-semibold">Stock</label>
               <input id="p-stock" name="stock" type="number" min="0"
                 className="form-control textech-input"
                 value={form.stock} onChange={handleFormChange} />
             </div>
-            <div className="col-12 col-sm-3">
+            <div className="col-6 col-sm-2">
+              <label htmlFor="p-shippingDays" className="form-label fw-semibold">Envío (días)</label>
+              <input id="p-shippingDays" name="shippingDays" type="number" min="1" max="60"
+                className="form-control textech-input"
+                value={form.shippingDays ?? 3} onChange={handleFormChange} />
+            </div>
+            <div className="col-6 col-sm-3">
               <label htmlFor="p-status" className="form-label fw-semibold">Estado</label>
               <select id="p-status" name="status" className="form-select textech-input"
                 value={form.status} onChange={handleFormChange}>
@@ -226,8 +235,8 @@ export const Products: React.FC = () => {
             </div>
             <div className="col-12">
               <label htmlFor="p-imageUrl" className="form-label fw-semibold">URL de Imagen</label>
-              <input id="p-imageUrl" name="imageUrl" type="url"
-                className="form-control textech-input" placeholder="https://..."
+              <input id="p-imageUrl" name="imageUrl" type="text"
+                className="form-control textech-input" placeholder="https://... o /images/..."
                 value={form.imageUrl} onChange={handleFormChange} />
             </div>
           </div>
@@ -282,6 +291,7 @@ export const Products: React.FC = () => {
                 <th scope="col">Categoría</th>
                 <th scope="col" className="text-end">Precio</th>
                 <th scope="col" className="text-center">Stock</th>
+                <th scope="col" className="text-center">Envío</th>
                 <th scope="col" className="text-center">Estado</th>
                 <th scope="col" className="text-center">Acciones</th>
               </tr>
@@ -289,7 +299,7 @@ export const Products: React.FC = () => {
             <tbody>
               {products.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-4 text-muted">No hay productos.</td>
+                  <td colSpan={8} className="text-center py-4 text-muted">No hay productos.</td>
                 </tr>
               ) : (
                 products.map((p) => (
@@ -299,6 +309,7 @@ export const Products: React.FC = () => {
                     <td><span className="badge bg-textech-soft text-textech-primary">{p.categoryName}</span></td>
                     <td className="text-end fw-semibold">{formatCurrency(p.price)}</td>
                     <td className="text-center">{p.stock}</td>
+                    <td className="text-center">{p.shippingDays}d</td>
                     <td className="text-center">
                       <span className={`badge ${p.status === 'ACTIVE' ? 'bg-success-subtle text-success' : p.status === 'OUT_OF_STOCK' ? 'bg-warning-subtle text-warning' : 'bg-secondary-subtle text-secondary'}`}>
                         {p.status === 'ACTIVE' ? 'Activo' : p.status === 'OUT_OF_STOCK' ? 'Sin Stock' : 'Inactivo'}

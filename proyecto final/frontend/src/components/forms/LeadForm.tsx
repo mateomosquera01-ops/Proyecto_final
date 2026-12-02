@@ -1,12 +1,14 @@
 import React, { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { leadService } from '../../services/leadService';
-import { isValidEmail, sanitizeInput } from '../../utils/validators';
+import { isValidEmail, isValidPhone, sanitizeInput } from '../../utils/validators';
 
 type InterestRole = 'DISTRIBUTOR' | 'DESIGNER' | 'BUYER';
 
 interface FormFields {
   fullName: string;
   email: string;
+  phone: string;
   interestRole: InterestRole | '';
   message: string;
   consentGiven: boolean;
@@ -15,6 +17,7 @@ interface FormFields {
 interface FormErrors {
   fullName?: string;
   email?: string;
+  phone?: string;
   interestRole?: string;
   message?: string;
   consentGiven?: string;
@@ -28,6 +31,7 @@ export const LeadForm: React.FC = () => {
   const [fields, setFields] = useState<FormFields>({
     fullName: '',
     email: '',
+    phone: '',
     interestRole: '',
     message: '',
     consentGiven: false,
@@ -35,6 +39,7 @@ export const LeadForm: React.FC = () => {
   const [touched, setTouched] = useState<Record<keyof FormFields, boolean>>({
     fullName: false,
     email: false,
+    phone: false,
     interestRole: false,
     message: false,
     consentGiven: false,
@@ -43,7 +48,6 @@ export const LeadForm: React.FC = () => {
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>('idle');
   const [serverMessage, setServerMessage] = useState('');
 
-  const firstErrorRef = useRef<HTMLElement | null>(null);
   const statusRef = useRef<HTMLDivElement>(null);
 
   const validate = (data: FormFields): FormErrors => {
@@ -52,6 +56,8 @@ export const LeadForm: React.FC = () => {
       e.fullName = 'Ingresa tu nombre completo (mínimo 3 caracteres).';
     if (!data.email.trim() || !isValidEmail(data.email))
       e.email = 'Ingresa un correo electrónico válido.';
+    if (!data.phone.trim() || !isValidPhone(data.phone))
+      e.phone = 'Ingresa un número de teléfono válido (7 a 15 dígitos).';
     if (!data.interestRole)
       e.interestRole = 'Selecciona tu rol de interés.';
     if (!data.message.trim() || data.message.trim().length < 10)
@@ -65,8 +71,7 @@ export const LeadForm: React.FC = () => {
 
   const handleBlur = (field: keyof FormFields) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
-    const e = validate(fields);
-    setErrors(e);
+    setErrors(validate(fields));
   };
 
   const handleChange = (
@@ -98,9 +103,8 @@ export const LeadForm: React.FC = () => {
     setErrors(e2);
 
     if (Object.keys(e2).length > 0) {
-      // Foco automático al primer error
       const order: (keyof FormErrors)[] = [
-        'fullName', 'email', 'interestRole', 'message', 'consentGiven',
+        'fullName', 'email', 'phone', 'interestRole', 'message', 'consentGiven',
       ];
       const firstKey = order.find((k) => e2[k]);
       if (firstKey) {
@@ -115,16 +119,31 @@ export const LeadForm: React.FC = () => {
       await leadService.create({
         fullName: sanitizeInput(fields.fullName),
         email: fields.email.trim().toLowerCase(),
+        phone: sanitizeInput(fields.phone),
         interestRole: fields.interestRole as InterestRole,
         message: sanitizeInput(fields.message),
         consentGiven: fields.consentGiven,
       });
       setSubmitStatus('success');
       setServerMessage(
-        '¡Solicitud enviada! Revisa tu correo para acceder al catálogo Textech.',
+        '¡Solicitud enviada! Tus datos quedaron registrados y recibirás el catálogo Textech.',
       );
-      setFields({ fullName: '', email: '', interestRole: '', message: '', consentGiven: false });
-      setTouched({ fullName: false, email: false, interestRole: false, message: false, consentGiven: false });
+      setFields({
+        fullName: '',
+        email: '',
+        phone: '',
+        interestRole: '',
+        message: '',
+        consentGiven: false,
+      });
+      setTouched({
+        fullName: false,
+        email: false,
+        phone: false,
+        interestRole: false,
+        message: false,
+        consentGiven: false,
+      });
       setErrors({});
       setTimeout(() => statusRef.current?.focus(), 100);
     } catch (err: unknown) {
@@ -148,8 +167,8 @@ export const LeadForm: React.FC = () => {
     >
       <div className="container">
         <div className="row justify-content-center">
-          <div className="col-12 col-md-8 col-lg-6">
-            <div className="card border-0 shadow-sm p-4">
+          <div className="col-12 col-md-9 col-lg-6">
+            <div className="card border shadow-sm p-4 p-md-5 rounded-4 bg-white">
               <h2
                 id="lead-form-heading"
                 className="fs-3 fw-bold text-textech-primary mb-1"
@@ -158,10 +177,9 @@ export const LeadForm: React.FC = () => {
               </h2>
               <p className="text-muted mb-4">
                 Completa el formulario y te enviaremos el catálogo digital de nuestra
-                colección textil actualizada.
+                colección textil actualizada junto con asesoría comercial directa.
               </p>
 
-              {/* Alerta de estado — sin alert() */}
               {(submitStatus === 'success' || submitStatus === 'error') && (
                 <div
                   ref={statusRef}
@@ -173,7 +191,7 @@ export const LeadForm: React.FC = () => {
                   <span aria-hidden="true">
                     {submitStatus === 'success' ? '✓' : '✗'}
                   </span>
-                  {serverMessage}
+                  <span>{serverMessage}</span>
                 </div>
               )}
 
@@ -192,6 +210,7 @@ export const LeadForm: React.FC = () => {
                     name="fullName"
                     type="text"
                     className={getInputClass('fullName')}
+                    placeholder="Ej. Laura Gómez"
                     value={fields.fullName}
                     onChange={handleChange}
                     onBlur={() => handleBlur('fullName')}
@@ -210,32 +229,63 @@ export const LeadForm: React.FC = () => {
                   )}
                 </div>
 
-                {/* Email */}
-                <div className="mb-3">
-                  <label htmlFor="lead-email" className="form-label fw-semibold">
-                    Correo electrónico <span aria-hidden="true" className="text-danger">*</span>
-                  </label>
-                  <input
-                    id="lead-email"
-                    name="email"
-                    type="email"
-                    className={getInputClass('email')}
-                    value={fields.email}
-                    onChange={handleChange}
-                    onBlur={() => handleBlur('email')}
-                    autoComplete="email"
-                    maxLength={255}
-                    aria-required="true"
-                    aria-describedby={errors.email ? 'err-email' : undefined}
-                  />
-                  {touched.email && errors.email && (
-                    <div id="err-email" className="invalid-feedback" role="alert">
-                      {errors.email}
-                    </div>
-                  )}
-                  {touched.email && !errors.email && (
-                    <div className="valid-feedback">✓ Correcto</div>
-                  )}
+                {/* Email y Teléfono */}
+                <div className="row g-3 mb-3">
+                  <div className="col-12 col-sm-6">
+                    <label htmlFor="lead-email" className="form-label fw-semibold">
+                      Correo electrónico <span aria-hidden="true" className="text-danger">*</span>
+                    </label>
+                    <input
+                      id="lead-email"
+                      name="email"
+                      type="email"
+                      className={getInputClass('email')}
+                      placeholder="correo@empresa.com"
+                      value={fields.email}
+                      onChange={handleChange}
+                      onBlur={() => handleBlur('email')}
+                      autoComplete="email"
+                      maxLength={255}
+                      aria-required="true"
+                      aria-describedby={errors.email ? 'err-email' : undefined}
+                    />
+                    {touched.email && errors.email && (
+                      <div id="err-email" className="invalid-feedback" role="alert">
+                        {errors.email}
+                      </div>
+                    )}
+                    {touched.email && !errors.email && (
+                      <div className="valid-feedback">✓ Correcto</div>
+                    )}
+                  </div>
+
+                  <div className="col-12 col-sm-6">
+                    <label htmlFor="lead-phone" className="form-label fw-semibold">
+                      Número de teléfono <span aria-hidden="true" className="text-danger">*</span>
+                    </label>
+                    <input
+                      id="lead-phone"
+                      name="phone"
+                      type="tel"
+                      className={getInputClass('phone')}
+                      placeholder="+57 300 123 4567"
+                      value={fields.phone}
+                      onChange={handleChange}
+                      onBlur={() => handleBlur('phone')}
+                      autoComplete="tel"
+                      maxLength={25}
+                      aria-required="true"
+                      aria-describedby={errors.phone ? 'err-phone' : undefined}
+                    />
+                    {touched.phone && errors.phone && (
+                      <div id="err-phone" className="invalid-feedback" role="alert">
+                        {errors.phone}
+                      </div>
+                    )}
+                    {touched.phone && !errors.phone && (
+                      <div className="valid-feedback">✓ Correcto</div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Interés / Rol */}
@@ -278,6 +328,7 @@ export const LeadForm: React.FC = () => {
                     name="message"
                     rows={4}
                     className={getInputClass('message')}
+                    placeholder="Indícanos qué línea textil o cantidades necesitas cotizar..."
                     value={fields.message}
                     onChange={handleChange}
                     onBlur={() => handleBlur('message')}
@@ -287,7 +338,7 @@ export const LeadForm: React.FC = () => {
                   />
                   <div
                     id="lead-message-counter"
-                    className={`form-text text-end ${charsLeft < 50 ? 'text-warning' : 'text-muted'}`}
+                    className={`form-text text-end tabular-nums ${charsLeft < 50 ? 'text-warning' : 'text-muted'}`}
                     aria-live="polite"
                   >
                     {charsLeft} caracteres restantes
@@ -321,16 +372,16 @@ export const LeadForm: React.FC = () => {
                         errors.consentGiven ? 'err-consentGiven' : undefined
                       }
                     />
-                    <label htmlFor="lead-consentGiven" className="form-check-label">
+                    <label htmlFor="lead-consentGiven" className="form-check-label small">
                       He leído y acepto la{' '}
-                      <a href="/privacy" target="_blank" rel="noreferrer">
+                      <Link to="/privacy" target="_blank" rel="noreferrer">
                         Política de Privacidad
-                      </a>{' '}
+                      </Link>{' '}
                       de Textech y consiento el tratamiento de mis datos.{' '}
                       <span aria-hidden="true" className="text-danger">*</span>
                     </label>
                     {touched.consentGiven && errors.consentGiven && (
-                      <div id="err-consentGiven" className="invalid-feedback" role="alert">
+                      <div id="err-consentGiven" className="invalid-feedback d-block" role="alert">
                         {errors.consentGiven}
                       </div>
                     )}

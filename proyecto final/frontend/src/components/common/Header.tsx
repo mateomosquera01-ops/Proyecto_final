@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 export const Header: React.FC = () => {
-  const { user, isAdmin, logout } = useAuth();
+  const { user, isAdmin, isClient, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const navigate = useNavigate();
@@ -11,24 +11,24 @@ export const Header: React.FC = () => {
   const handleLogout = () => {
     logout();
     setDropdownOpen(false);
+    setMenuOpen(false);
     navigate('/');
   };
 
   return (
-    <header className="sticky-top bg-white border-bottom shadow-sm">
+    <header className="sticky-top bg-white border-bottom">
       <a href="#main-content" className="skip-link">
         Saltar al contenido principal
       </a>
-      <nav className="navbar navbar-expand-lg container py-2" aria-label="Navegación principal">
-        <Link className="navbar-brand fw-bold d-flex align-items-center gap-2" to="/">
-          <span
-            className="d-inline-flex align-items-center justify-content-center rounded-2 bg-textech-primary"
-            style={{ width: 34, height: 34 }}
-            aria-hidden="true"
-          >
-            T
-          </span>
-          <span className="text-textech-primary fs-4">Textech</span>
+      <nav
+        className="navbar navbar-expand-lg container py-3"
+        aria-label="Navegación principal"
+      >
+        <Link
+          className="navbar-brand fw-bold font-display text-dark fs-4 text-nowrap flex-shrink-0 me-lg-4"
+          to="/"
+        >
+          Textech
         </Link>
 
         <button
@@ -42,21 +42,48 @@ export const Header: React.FC = () => {
           <span className="navbar-toggler-icon" />
         </button>
 
-        <div className={`collapse navbar-collapse ${menuOpen ? 'show' : ''}`} id="textechNavbar">
-          <ul className="navbar-nav me-auto mb-2 mb-lg-0">
+        <div
+          className={`collapse navbar-collapse ${menuOpen ? 'show' : ''}`}
+          id="textechNavbar"
+        >
+          <ul className="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-4">
             <li className="nav-item">
-              <NavLink className="nav-link" to="/" end onClick={() => setMenuOpen(false)}>
+              <NavLink
+                className={({ isActive }) =>
+                  `nav-link-textech d-inline-block ${isActive ? 'active' : ''}`
+                }
+                to="/"
+                end
+                onClick={() => setMenuOpen(false)}
+              >
                 Inicio
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link" to="/catalog" onClick={() => setMenuOpen(false)}>
-                Catálogo Digital
+              <NavLink
+                className={({ isActive }) =>
+                  `nav-link-textech d-inline-block ${isActive ? 'active' : ''}`
+                }
+                to="/catalog"
+                onClick={() => setMenuOpen(false)}
+              >
+                Catálogo
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink
+                className={({ isActive }) =>
+                  `nav-link-textech d-inline-block ${isActive ? 'active' : ''}`
+                }
+                to="/portal"
+                onClick={() => setMenuOpen(false)}
+              >
+                Portal Clientes
               </NavLink>
             </li>
             <li className="nav-item">
               <Link
-                className="nav-link"
+                className="nav-link-textech d-inline-block"
                 to="/#lead-form-section"
                 onClick={() => setMenuOpen(false)}
               >
@@ -65,49 +92,51 @@ export const Header: React.FC = () => {
             </li>
           </ul>
 
-          <div className="dropdown">
+          <div className="dropdown flex-shrink-0">
             <button
-              className="btn btn-outline-textech dropdown-toggle"
+              className="btn btn-textech dropdown-toggle text-nowrap px-3 py-2"
               type="button"
-              id="workspaceModeDropdown"
+              id="accountAccessDropdown"
               aria-expanded={dropdownOpen}
               aria-haspopup="true"
               onClick={() => setDropdownOpen((prev) => !prev)}
             >
-              {user ? `Cuenta: ${user.fullName}` : 'Cambiar Vista / Admin'}
+              {user ? user.fullName : 'Acceso'}
             </button>
             <ul
               className={`dropdown-menu dropdown-menu-end ${dropdownOpen ? 'show' : ''}`}
-              aria-labelledby="workspaceModeDropdown"
+              aria-labelledby="accountAccessDropdown"
             >
-              <li>
-                <Link
-                  className="dropdown-item"
-                  to="/"
-                  onClick={() => {
-                    setDropdownOpen(false);
-                    setMenuOpen(false);
-                  }}
-                >
-                  Landing Page Pública
-                </Link>
-              </li>
-              <li>
-                <Link
-                  className="dropdown-item"
-                  to="/catalog"
-                  onClick={() => {
-                    setDropdownOpen(false);
-                    setMenuOpen(false);
-                  }}
-                >
-                  Catálogo Público
-                </Link>
-              </li>
-              <li>
-                <hr className="dropdown-divider" />
-              </li>
-              {isAdmin ? (
+              {isClient && (
+                <>
+                  <li>
+                    <Link
+                      className="dropdown-item fw-semibold text-textech-primary"
+                      to="/portal"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        setMenuOpen(false);
+                      }}
+                    >
+                      Mi Portal y Pedidos
+                    </Link>
+                  </li>
+                  <li>
+                    <hr className="dropdown-divider" />
+                  </li>
+                  <li>
+                    <button
+                      className="dropdown-item text-danger"
+                      type="button"
+                      onClick={handleLogout}
+                    >
+                      Cerrar Sesión
+                    </button>
+                  </li>
+                </>
+              )}
+
+              {isAdmin && (
                 <>
                   <li>
                     <Link
@@ -122,24 +151,62 @@ export const Header: React.FC = () => {
                     </Link>
                   </li>
                   <li>
-                    <button className="dropdown-item text-danger" type="button" onClick={handleLogout}>
+                    <Link
+                      className="dropdown-item"
+                      to="/portal"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        setMenuOpen(false);
+                      }}
+                    >
+                      Portal Clientes
+                    </Link>
+                  </li>
+                  <li>
+                    <hr className="dropdown-divider" />
+                  </li>
+                  <li>
+                    <button
+                      className="dropdown-item text-danger"
+                      type="button"
+                      onClick={handleLogout}
+                    >
                       Cerrar Sesión
                     </button>
                   </li>
                 </>
-              ) : (
-                <li>
-                  <Link
-                    className="dropdown-item fw-semibold text-textech-primary"
-                    to="/login"
-                    onClick={() => {
-                      setDropdownOpen(false);
-                      setMenuOpen(false);
-                    }}
-                  >
-                    Acceso Panel Administrativo
-                  </Link>
-                </li>
+              )}
+
+              {!user && (
+                <>
+                  <li>
+                    <Link
+                      className="dropdown-item fw-semibold text-textech-primary"
+                      to="/portal"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        setMenuOpen(false);
+                      }}
+                    >
+                      Portal de Usuarios (Clientes)
+                    </Link>
+                  </li>
+                  <li>
+                    <hr className="dropdown-divider" />
+                  </li>
+                  <li>
+                    <Link
+                      className="dropdown-item"
+                      to="/login"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        setMenuOpen(false);
+                      }}
+                    >
+                      Acceso Administrativo
+                    </Link>
+                  </li>
+                </>
               )}
             </ul>
           </div>

@@ -29,9 +29,26 @@ const setupAdminSchema = z.object({
 });
 
 const registerSchema = z.object({
-  email: z.string().email('Correo electrónico inválido'),
-  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
+  email: z.string().email('Correo electrónico inválido').max(255),
+  password: z
+    .string()
+    .min(8, 'La contraseña debe tener al menos 8 caracteres')
+    .max(128),
   fullName: z.string().min(2, 'El nombre completo es requerido').max(150),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[+\d\s()-]{7,25}$/, 'Formato de teléfono inválido')
+    .optional()
+    .or(z.literal('')),
+});
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'La contraseña actual es obligatoria'),
+  newPassword: z
+    .string()
+    .min(8, 'La nueva contraseña debe tener al menos 8 caracteres')
+    .max(128),
 });
 
 function signToken(user: { id: string; email: string; roles: string[] }): string {
@@ -261,17 +278,22 @@ router.post(
   validateBody(registerSchema),
   asyncHandler(async (req, res: Response) => {
     const email = String(req.body.email).trim().toLowerCase();
-    const exists = inMemoryStore.users.some((u) => u.email.toLowerCase() === email);
-    if (exists) {
-      throw ApiError.conflict('El correo electrónico ya está registrado');
+    const existsInMemory = inMemoryStore.users.some((u) => u.email.toLowerCase() === email);
+    const existsRemote = existsInMemory
+      ? null
+      : await supabaseSyncService.findUserForAuth(email);
+    if (existsInMemory || existsRemote) {
+      throw ApiError.conflict('El correo electrónico ya está registrado. Inicia sesión con tu contraseña.');
     }
 
     const fullName = String(req.body.fullName).trim();
+    const phone = req.body.phone ? String(req.body.phone).trim() : undefined;
     const passwordHash = await bcrypt.hash(String(req.body.password), 10);
     const user = {
       id: randomUUID(),
       email,
       fullName,
+      phone,
       passwordHash,
       roles: ['BUYER'],
       isActive: true,
@@ -300,6 +322,51 @@ router.post(
           roles: user.roles,
         },
       },
+    });
+  }),
+);
+
+router.post(
+  '/change-password',
+  authMiddleware,
+  validateBody(changePasswordSchema),
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    if (!req.user) {
+      throw ApiError.unauthorized('Usuario no autenticado');
+    }
+
+    const email = req.user.email.toLowerCase();
+    let user = inMemoryStore.users.find((u) => u.email.toLowerCase() === email);
+    if (!user) {
+      const remote = await supabaseSyncService.findUserForAuth(email);
+      if (remote) {
+        user = { ...remote, createdAt: new Date().toISOString() };
+        inMemoryStore.users.push(user);
+      }
+    }
+
+    if (!user) {
+      throw ApiError.notFound('Usuario no encontrado');
+    }
+
+    const valid = await bcrypt.compare(String(req.body.currentPassword), user.passwordHash);
+    if (!valid) {
+      throw ApiError.unauthorized('La contraseña actual es incorrecta');
+    }
+
+    const nextHash = await bcrypt.hash(String(req.body.newPassword), 10);
+    user.passwordHash = nextHash;
+
+    await supabaseSyncService.upsertUserWithRole({
+      email: user.email,
+      fullName: user.fullName,
+      passwordHash: nextHash,
+      roleName: user.roles[0] || 'BUYER',
+    });
+
+    res.json({
+      success: true,
+      data: { updated: true },
     });
   }),
 );

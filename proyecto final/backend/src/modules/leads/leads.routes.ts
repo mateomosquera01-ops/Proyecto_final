@@ -15,6 +15,12 @@ const router = Router();
 const createLeadSchema = z.object({
   fullName: z.string().min(3, 'Ingresa tu nombre completo').max(150),
   email: z.string().email('Correo electrónico inválido').max(255),
+  phone: z
+    .string()
+    .trim()
+    .min(7, 'Ingresa un número de teléfono válido (mínimo 7 dígitos)')
+    .max(25, 'El número de teléfono es demasiado largo')
+    .regex(/^[+\d\s()-]{7,25}$/, 'Ingresa un número de teléfono válido'),
   interestRole: z.enum(['DISTRIBUTOR', 'DESIGNER', 'BUYER']),
   message: z.string().min(10, 'El mensaje debe tener al menos 10 caracteres').max(500),
   consentGiven: z.literal(true, {
@@ -35,6 +41,7 @@ router.post(
     const leadId = randomUUID();
     const email = String(req.body.email).trim().toLowerCase();
     const fullName = String(req.body.fullName).trim();
+    const phone = String(req.body.phone).trim();
     const interestRole = String(req.body.interestRole);
     const message = String(req.body.message).trim();
     const catalog = inMemoryStore.catalogs.find((c) => c.isActive) ?? null;
@@ -42,6 +49,7 @@ router.post(
     await upsertCatalogUserInMemory({
       email,
       fullName,
+      phone,
       roleName: interestRole,
     });
 
@@ -49,6 +57,7 @@ router.post(
       leadId,
       fullName,
       email,
+      phone,
       interestRole,
       message,
       ipAddress: req.ip,
@@ -60,7 +69,7 @@ router.post(
       fullName,
       email,
       interestRole: req.body.interestRole,
-      message,
+      message: `${message} | Tel: ${phone}`,
       catalogTitle: catalog?.title ?? 'Catálogo Textech Colección 2026',
       catalogPdfUrl: catalog?.pdfUrl ?? null,
       requestedAt: timestamp,
@@ -70,6 +79,7 @@ router.post(
       id: leadId,
       fullName,
       email,
+      phone,
       interestRole,
       message,
       status: 'NEW',

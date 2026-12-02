@@ -157,12 +157,14 @@ class SupabaseSyncService {
     leadId: string;
     fullName: string;
     email: string;
+    phone?: string;
     interestRole: string;
     message: string;
     ipAddress?: string;
     userAgent?: string;
   }): Promise<{ userSynced: boolean; leadSynced: boolean }> {
     const normalizedEmail = input.email.trim().toLowerCase();
+    const cleanPhone = input.phone?.trim() || '';
     const randomPlaceholderSecret = randomBytes(32).toString('hex');
     const placeholderHash = await bcrypt.hash(randomPlaceholderSecret, 10);
 
@@ -198,19 +200,39 @@ class SupabaseSyncService {
           });
         }
 
-        await this.restRequest('/leads', {
-          method: 'POST',
-          headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify({
-            id: input.leadId,
-            full_name: input.fullName,
-            email: normalizedEmail,
-            role_id: roleId,
-            message: input.message,
-            status: 'NEW',
-            source: 'LANDING_FORM',
-          }),
-        });
+        const leadPayloadBase = {
+          id: input.leadId,
+          full_name: input.fullName,
+          email: normalizedEmail,
+          role_id: roleId,
+          message: input.message,
+          status: 'NEW',
+          source: 'LANDING_FORM',
+        };
+
+        try {
+          await this.restRequest('/leads', {
+            method: 'POST',
+            headers: { Prefer: 'return=minimal' },
+            body: JSON.stringify(
+              cleanPhone ? { ...leadPayloadBase, phone: cleanPhone } : leadPayloadBase,
+            ),
+          });
+        } catch (leadErr) {
+          const msg = leadErr instanceof Error ? leadErr.message : '';
+          if (cleanPhone && msg.includes('phone')) {
+            await this.restRequest('/leads', {
+              method: 'POST',
+              headers: { Prefer: 'return=minimal' },
+              body: JSON.stringify({
+                ...leadPayloadBase,
+                message: `${input.message}\nTeléfono: ${cleanPhone}`,
+              }),
+            });
+          } else {
+            throw leadErr;
+          }
+        }
 
         await this.restRequest('/consent_logs', {
           method: 'POST',
@@ -327,6 +349,7 @@ class SupabaseSyncService {
     id: string;
     fullName: string;
     email: string;
+    phone: string;
     interestRole: string;
     message: string;
     status: string;
@@ -341,6 +364,7 @@ class SupabaseSyncService {
           id: string;
           full_name: string;
           email: string;
+          phone?: string | null;
           message: string;
           status: string;
           source: string;
@@ -349,17 +373,26 @@ class SupabaseSyncService {
         }>
       >('/leads?select=id,full_name,email,message,status,source,created_at,roles(name)&order=created_at.desc');
 
-      return rows.map((r) => ({
-        id: r.id,
-        fullName: r.full_name,
-        email: r.email,
-        interestRole: r.roles?.name || 'BUYER',
-        message: r.message,
-        status: r.status,
-        source: r.source,
-        catalogDispatched: true,
-        createdAt: r.created_at,
-      }));
+      return rows.map((r) => {
+        const phoneMatch = r.message?.match(/\n?Teléfono:\s*([^\n]+)/i);
+        const extractedPhone = r.phone || (phoneMatch ? phoneMatch[1].trim() : '');
+        const cleanMsg = phoneMatch
+          ? r.message.replace(/\n?Teléfono:\s*[^\n]+/i, '').trim()
+          : r.message;
+
+        return {
+          id: r.id,
+          fullName: r.full_name,
+          email: r.email,
+          phone: extractedPhone,
+          interestRole: r.roles?.name || 'BUYER',
+          message: cleanMsg,
+          status: r.status,
+          source: r.source,
+          catalogDispatched: true,
+          createdAt: r.created_at,
+        };
+      });
     } catch (error) {
       console.warn('[SupabaseSync] Error listando leads vía REST:', error);
       return null;
@@ -419,17 +452,11 @@ class SupabaseSyncService {
             }),
           });
         } else {
-          const inserted = await this.restRequest<SupabaseUserRecord[]>('/users', {
-            method: 'POST',
-            headers: { Prefer: 'return=representation' },
-            body: JSON.stringify({
-              email: normalizedEmail,
-              full_name: input.fullName,
-              password_hash: input.passwordHash,
-              is_active: true,
-            }),
+          userId = await this.insertRestUser({
+            email: normalizedEmail,
+            fullName: input.fullName,
+            passwordHash: input.passwordHash,
           });
-          userId = inserted[0]?.id;
         }
 
         const roleId = await this.ensureRoleRest(input.roleName);

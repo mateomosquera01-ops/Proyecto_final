@@ -1,12 +1,18 @@
 :root {
-  --color-shades-900: #f6d5d5;
+  --color-shades-900: #f8e3e3;
   --color-shades-800: #eeaaaa;
   --color-shades-700: #e77e7e;
-  --color-shades-600: #e25050;
-  --textech-dark: #1f2937;
+  --color-shades-600: #d93f3f;
+  --color-shades-500: #b92b2b;
+  --textech-dark: #111827;
+  --textech-slate: #334155;
   --textech-muted: #4b5563;
+  --textech-border: #e5e7eb;
   --textech-surface: #ffffff;
-  --textech-bg: #fffafa;
+  --textech-bg: #faf9f8;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
@@ -16,8 +22,24 @@ html {
 body {
   background-color: var(--textech-bg);
   color: var(--textech-dark);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--font-body);
   line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Accesibilidad WCAG 2.1 AA: foco visible en todo elemento interactivo */
@@ -61,12 +83,14 @@ body {
   border-color: var(--color-shades-600);
   color: #ffffff;
   font-weight: 600;
+  transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-textech:hover,
 .btn-textech:focus-visible {
-  background-color: #c83c3c;
-  border-color: #c83c3c;
+  background-color: var(--color-shades-500);
+  border-color: var(--color-shades-500);
   color: #ffffff;
 }
 
@@ -81,6 +105,8 @@ body {
   color: var(--color-shades-600);
   border-color: var(--color-shades-600);
   font-weight: 600;
+  transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-outline-textech:hover,
@@ -90,36 +116,126 @@ body {
 }
 
 .hero-textech {
-  background: linear-gradient(135deg, #ffffff 0%, var(--color-shades-900) 100%);
-  border-bottom: 1px solid var(--color-shades-800);
+  background: linear-gradient(180deg, #ffffff 0%, #f9f3f2 100%);
+  border-bottom: 1px solid var(--textech-border);
+}
+
+.hero-headline {
+  font-size: clamp(2.1rem, 3.8vw, 3.35rem);
+  line-height: 1.12;
+  color: var(--textech-dark);
+}
+
+.hero-media-frame {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--textech-border);
+  box-shadow: 0 18px 40px rgba(17, 24, 39, 0.08);
+  background-color: #111827;
+}
+
+.hero-media-scrim {
+  background: linear-gradient(180deg, transparent 48%, rgba(17, 24, 39, 0.82) 100%);
 }
 
 .benefit-card {
-  border: 1px solid var(--color-shades-900);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid var(--textech-border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .benefit-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 24px rgba(226, 80, 80, 0.14);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(17, 24, 39, 0.08) !important;
 }
 
 .benefit-icon-badge {
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   border-radius: 12px;
   background-color: var(--color-shades-900);
   color: var(--color-shades-600);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
+}
+
+.product-card-surface {
+  border: 1px solid var(--textech-border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.product-card-surface:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(17, 24, 39, 0.08) !important;
+}
+
+/* Reel horizontal estático de testimonios */
+.testimonials-reel-static {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding-bottom: 0.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-shades-700) transparent;
+}
+
+.testimonials-reel-slide {
+  flex: 0 0 88%;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 768px) {
+  .testimonials-reel-slide {
+    flex: 0 0 calc(50% - 0.625rem);
+  }
+}
+
+@media (min-width: 992px) {
+  .testimonials-reel-slide {
+    flex: 0 0 calc(33.333% - 0.85rem);
+  }
+}
+
+/* Topbar nav link underline */
+.nav-link-textech {
+  color: var(--textech-slate);
+  font-weight: 500;
+  white-space: nowrap;
+  position: relative;
+  text-decoration: none;
+  padding: 0.4rem 0.25rem;
+  transition: color 0.16s ease;
+}
+
+.nav-link-textech:hover,
+.nav-link-textech.active {
+  color: var(--color-shades-600);
+}
+
+.nav-link-textech.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--color-shades-600);
+  border-radius: 2px;
 }
 
 /* Estados de validación progresiva para formularios */
 .textech-input:focus {
   border-color: var(--color-shades-700);
-  box-shadow: 0 0 0 0.2rem rgba(226, 80, 80, 0.2);
+  box-shadow: 0 0 0 0.2rem rgba(217, 63, 63, 0.18);
 }
 
 .textech-input.is-valid {
@@ -128,4 +244,15 @@ body {
 
 .textech-input.is-invalid {
   border-color: #dc3545;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .benefit-card,
+  .product-card-surface,
+  .btn-textech {
+    transition: none;
+  }
 }

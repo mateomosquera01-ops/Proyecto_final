@@ -5,6 +5,7 @@ import { Login } from '../pages/auth/Login';
 import { Dashboard } from '../pages/admin/Dashboard';
 import { Leads } from '../pages/admin/Leads';
 import { Products } from '../pages/admin/Products';
+import { ClientPortal } from '../pages/client/ClientPortal';
 import { Catalog } from '../pages/public/Catalog';
 import { Home } from '../pages/public/Home';
 import { PrivacyPolicy } from '../pages/public/PrivacyPolicy';
@@ -20,6 +21,9 @@ export const AppRouter: React.FC = () => {
           <Route path="/catalog" element={<Catalog />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/login" element={<Login />} />
+
+          {/* Pestaña exclusiva para usuarios (Clientes) */}
+          <Route path="/portal" element={<ClientPortal />} />
 
           {/* Rutas administrativas protegidas */}
           <Route

@@ -18,8 +18,9 @@ export const PrivacyPolicy: React.FC = () => (
       <ul>
         <li>Nombre completo</li>
         <li>Correo electrónico</li>
+        <li>Número de teléfono</li>
         <li>Rol de interés (Distribuidor, Diseñador, Comprador)</li>
-        <li>Mensaje / Consulta</li>
+        <li>Mensaje / Consulta y detalles de pedidos programados</li>
       </ul>
       <h2 className="fs-5 fw-bold mt-4 mb-2">Uso de los datos</h2>
       <p>

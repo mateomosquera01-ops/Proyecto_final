@@ -124,6 +124,7 @@ export const Leads: React.FC = () => {
                 <tr>
                   <th scope="col">Nombre</th>
                   <th scope="col">Correo</th>
+                  <th scope="col">Teléfono</th>
                   <th scope="col">Rol</th>
                   <th scope="col">Catálogo</th>
                   <th scope="col">Estado</th>
@@ -134,7 +135,7 @@ export const Leads: React.FC = () => {
               <tbody>
                 {leads.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-4 text-muted">
+                    <td colSpan={8} className="text-center py-4 text-muted">
                       No hay leads registrados aún.
                     </td>
                   </tr>
@@ -146,6 +147,9 @@ export const Leads: React.FC = () => {
                         <a href={`mailto:${lead.email}`} className="text-textech-primary">
                           {lead.email}
                         </a>
+                      </td>
+                      <td className="font-mono-tabular small text-muted">
+                        {lead.phone || '—'}
                       </td>
                       <td>
                         <span className="badge bg-textech-soft text-textech-primary">

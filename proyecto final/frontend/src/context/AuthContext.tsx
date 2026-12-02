@@ -7,7 +7,14 @@ interface AuthContextValue {
   user: AuthUserDTO | null;
   isLoading: boolean;
   isAdmin: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  isClient: boolean;
+  login: (email: string, password: string) => Promise<AuthUserDTO>;
+  register: (payload: {
+    fullName: string;
+    email: string;
+    phone?: string;
+    password: string;
+  }) => Promise<AuthUserDTO>;
   setupAdmin: (payload: { email: string; fullName: string; password: string }) => Promise<void>;
   logout: () => void;
 }
@@ -33,6 +40,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const response = await authService.login(email, password);
     setAuthToken(response.token);
     setUser(response.user);
+    return response.user;
+  };
+
+  const register = async (payload: {
+    fullName: string;
+    email: string;
+    phone?: string;
+    password: string;
+  }) => {
+    const response = await authService.register(payload);
+    setAuthToken(response.token);
+    setUser(response.user);
+    return response.user;
   };
 
   const setupAdmin = async (payload: { email: string; fullName: string; password: string }) => {
@@ -48,9 +68,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const isAdmin = Boolean(user?.roles.includes('ADMIN'));
+  const isClient = Boolean(user && !isAdmin);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, isAdmin, login, setupAdmin, logout }}>
+    <AuthContext.Provider
+      value={{ user, isLoading, isAdmin, isClient, login, register, setupAdmin, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );
